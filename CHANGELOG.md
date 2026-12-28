@@ -17,6 +17,10 @@ links the pull request.
 
 ## [Unreleased]
 
+### Build System
+
+- The workflow Weekly is now Full tests, and Weekly Security is now Security.
+
 ## [1.1.1] - 2026-12-28
 
 ### Documentation
