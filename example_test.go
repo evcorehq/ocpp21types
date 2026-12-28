@@ -11,7 +11,7 @@ import (
 
 // Example shows the pattern that every type follows: build each field with its
 // own constructor, then the class, and read a failure as a *ValidationError
-// that cites the section of the spec.
+// that cites the section of the spec, when the spec has the rule.
 func Example() {
 	// Values that arrive from the other party, as text.
 	status, err := types.ParseAuthorizationStatusEnumType("Accepted")

@@ -14,9 +14,10 @@
 // other, and each one holds the rules of its part of the spec:
 //
 //   - ocpp21types: the datatypes and the enumerations.
-//   - github.com/evcorehq/ocpp21messages: the messages and the rules of
-//     their fields.
-//   - github.com/evcorehq/ocpp21j: the JSON encoding (Part 4, OCPP-J).
+//   - ocpp21messages: the messages and the rules of their fields, see
+//     https://pkg.go.dev/github.com/evcorehq/ocpp21messages.
+//   - ocpp21j: the JSON encoding (Part 4, OCPP-J), see
+//     https://pkg.go.dev/github.com/evcorehq/ocpp21j.
 //
 // The other versions of OCPP have modules of their own.
 //
