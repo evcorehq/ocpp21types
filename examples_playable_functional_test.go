@@ -34,7 +34,7 @@ func TestExamples_SelfContained(t *testing.T) {
 func parseExampleFiles(t *testing.T) []*ast.File {
 	t.Helper()
 
-	paths, err := filepath.Glob("example_*_test.go")
+	paths, err := filepath.Glob("example*_test.go")
 	if err != nil {
 		t.Fatalf("glob: %v", err)
 	}

@@ -21,7 +21,8 @@ links the pull request.
 
 - The package has a runnable example of its whole pattern, and its overview
   and README name the message and JSON modules, `ocpp21messages` and
-  `ocpp21j`, which they described as not yet started.
+  `ocpp21j`, which they described as not yet started
+  ([#32](https://github.com/evcorehq/ocpp21types/pull/32)).
 
 ### Build System and CI
 
