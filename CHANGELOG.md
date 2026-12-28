@@ -19,6 +19,8 @@ links the pull request.
 
 ### Build System
 
+- `scripts/release.sh` stops when the Full tests workflow did not pass for the
+  files that it releases.
 - The workflow Weekly is now Full tests, and Weekly Security is now Security.
 
 ## [1.1.1] - 2026-12-28
