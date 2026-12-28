@@ -17,6 +17,8 @@ links the pull request.
 
 ## [Unreleased]
 
+## [1.1.1] - 2026-12-28
+
 ### Documentation
 
 - The package has a runnable example of its whole pattern, and its overview
@@ -263,6 +265,7 @@ check every constructor that reads text or a number.
   `bench`) of the primitives and the largest classes
   ([#17](https://github.com/evcorehq/ocpp21types/pull/17)).
 
-[Unreleased]: https://github.com/evcorehq/ocpp21types/compare/v1.1.0...HEAD
+[Unreleased]: https://github.com/evcorehq/ocpp21types/compare/v1.1.1...HEAD
+[1.1.1]: https://github.com/evcorehq/ocpp21types/compare/v1.1.0...v1.1.1
 [1.1.0]: https://github.com/evcorehq/ocpp21types/compare/v1.0.0...v1.1.0
 [1.0.0]: https://github.com/evcorehq/ocpp21types/releases/tag/v1.0.0
