@@ -31,9 +31,9 @@ only to the library of the part that states it:
 | Library | Part of the spec |
 |---|---|
 | [`ocpp21types`](https://github.com/evcorehq/ocpp21types) | OCPP 2.1 Part 2: datatypes, enumerations and primitive datatypes |
-| OCPP 2.1 message library (not yet started) | OCPP 2.1 Part 2: messages and the rules of their fields |
-| OCPP-J 2.1 library (not yet started) | OCPP 2.1 Part 4: JSON encoding, schemas and `CALLERROR` |
-| [`ocpp201types`](https://github.com/evcorehq/ocpp201types) | OCPP 2.0.1 |
+| [`ocpp21messages`](https://github.com/evcorehq/ocpp21messages) | OCPP 2.1 Part 2: messages and the rules of their fields |
+| [`ocpp21j`](https://github.com/evcorehq/ocpp21j) | OCPP 2.1 Part 4: JSON encoding, schemas and `CALLERROR` |
+| [`ocpp201types`](https://github.com/evcorehq/ocpp201types), [`ocpp201messages`](https://github.com/evcorehq/ocpp201messages), [`ocpp201j`](https://github.com/evcorehq/ocpp201j) | OCPP 2.0.1 |
 | [`ocpp16types`](https://github.com/evcorehq/ocpp16types), [`ocpp16messages`](https://github.com/evcorehq/ocpp16messages), [`ocpp16j`](https://github.com/evcorehq/ocpp16j) | OCPP 1.6 |
 
 The spec source is the repository

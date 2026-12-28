@@ -17,6 +17,12 @@ links the pull request.
 
 ## [Unreleased]
 
+### Documentation
+
+- The package has a runnable example of its whole pattern, and its overview
+  and README name the message and JSON modules, `ocpp21messages` and
+  `ocpp21j`, which they described as not yet started.
+
 ### Build System and CI
 
 - Add bats tests of the release scripts (`scripts/*.bats`, from the shared

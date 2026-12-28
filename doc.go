@@ -10,10 +10,15 @@
 //
 // # Scope
 //
-// The package holds only the types of Part 2. Messages and the rules of
-// their fields belong to a message library, and JSON encoding (Part 4,
-// OCPP-J) belongs to a transport library. OCPP 1.6 and OCPP 2.0.1 have
-// their own libraries.
+// The package holds only the types of Part 2. Three modules build on each
+// other, and each one holds the rules of its part of the spec:
+//
+//   - ocpp21types: the datatypes and the enumerations.
+//   - github.com/evcorehq/ocpp21messages: the messages and the rules of
+//     their fields.
+//   - github.com/evcorehq/ocpp21j: the JSON encoding (Part 4, OCPP-J).
+//
+// The other versions of OCPP have modules of their own.
 //
 // # Primitive datatypes
 //
