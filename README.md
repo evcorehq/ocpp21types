@@ -581,28 +581,27 @@ except for the module name.
 | Workflow | When it runs |
 |---|---|
 | CI | Every pull request to `main` and every push to `main` |
-| Dependency Review | Every pull request |
 | Weekly Security (`govulncheck`, `go mod verify`) | Every pull request, every push to `main`, Sundays 06:00 UTC |
-| Weekly (tests on Linux, macOS and Windows; fuzz and benchmarks) | Every push to `main`, Sundays 06:00 UTC, on demand |
+| Weekly (tests on Linux, macOS and Windows; fuzz and benchmarks) | Every push to a `release/` branch, Sundays 06:00 UTC, on demand |
 | Go Report Card | Every tag |
 | Release | Every pushed `v*` tag |
 
 The CI workflow has these jobs:
 
-1. Module hygiene: `go mod verify`, and `go mod tidy` must change nothing.
+1. Checks, the short checks in one job. A failed check does not stop the others:
+   - `go mod verify`, and `go mod tidy` must change nothing.
+   - `go vet`, then again with `GOARCH=386`, so the code also compiles where
+     `int` has 32 bits. Then the test-levels check (`make lint-levels`).
+   - The script tests, the example tests and markdownlint.
+   - API diff: compares the exported API with the base commit, using
+     `apidiff`. An incompatible change fails the job unless a commit declares it
+     breaking (`type!:` or a `BREAKING CHANGE:` footer).
 2. Test, on the latest stable Go. Every test level once under the race
    detector, each package held to its coverage floor (`make test-coverage`),
    then the Codecov upload. The other jobs compile the module with the
    `go.mod` minimum. Codecov requires 100% coverage of the project and of each
    patch.
 3. `golangci-lint` v2.15.0. It runs staticcheck.
-4. `go vet`, then again with `GOARCH=386`, so the code also compiles where `int`
-   has 32 bits. Then the test-levels check (`make lint-levels`).
-5. Docs smoke: the example tests and markdownlint.
-6. API diff: compares the exported API with the base commit, using `apidiff`. An
-   incompatible change fails the job unless a commit declares it breaking
-   (`type!:` or a `BREAKING CHANGE:` footer).
-7. Required checks: passes only when every job above passes.
 
 A new push to a pull request cancels the runs that are still in progress for
 the older commit. Runs on `main` are never cancelled. Every action is pinned
