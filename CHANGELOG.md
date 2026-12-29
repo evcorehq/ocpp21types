@@ -22,6 +22,11 @@ links the pull request.
 - `scripts/release.sh` stops when the Full tests workflow did not pass for the
   files that it releases.
 - The workflow Weekly is now Full tests, and Weekly Security is now Security.
+- `make test-fuzz` fails when a package does not compile. Before, it left out the
+  fuzz targets of that package and passed.
+  ([#38](https://github.com/evcorehq/ocpp21types/pull/38))
+- CI also shows the compile errors of `go vet` at their line in the pull request.
+  ([#38](https://github.com/evcorehq/ocpp21types/pull/38))
 
 ## [1.1.1] - 2026-12-28
 
