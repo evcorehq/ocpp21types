@@ -13,9 +13,13 @@ import (
 //nolint:gochecknoglobals // A constant list.
 var secretVariables = []string{"password", "simpin", "vpnkey", "secret"}
 
-// userInfo is the user name and the password of a URL (N01.FR.17). It ends at
-// the last at sign, because a password can hold a slash that is not escaped.
-var userInfo = regexp.MustCompile(`://[^\s?#]*@`)
+// userInfo is the user name and the password of a URL (N01.FR.17). A password
+// can hold a slash that is not escaped, so with a colon before the first slash
+// it ends at the last at sign of the path. Without one, an at sign in the path
+// stays.
+var userInfo = regexp.MustCompile(
+	`://(?:[^\s/?#]*:[^\s?#]*|[^\s/?#]*)@`,
+)
 
 // addVariableValue writes attributeValue. It hides the value of a variable that
 // holds a secret.
