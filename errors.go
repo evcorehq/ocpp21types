@@ -3,7 +3,6 @@ package ocpp21types
 import (
 	"errors"
 	"math"
-	"math/big"
 	"regexp"
 	"strconv"
 	"strings"
@@ -512,15 +511,14 @@ const (
 	// percentDecimalType is the spec type of a decimal percentage field.
 	percentDecimalType   = "decimal, 0 <= val <= 100"
 	minSignedPercentText = "-100"
-	// ratLess and ratGreater are results of the Cmp method of big.Rat.
-	ratLess    = -1
-	ratGreater = 1
+	// equal is the result of [Decimal.Compare] for the same number.
+	equal = 0
 )
 
 // decimalRange checks an optional decimal field whose spec type gives it a
-// range, from low to high. An empty low or high means that the range has
-// no bound on that side. It returns nil when the field is absent (value is
-// nil) or holds a value in the range. Otherwise it returns a
+// range, from low to high, each in canonical form. An empty low or high means
+// that the range has no bound on that side. It returns nil when the field is
+// absent (value is nil) or holds a value in the range. Otherwise it returns a
 // [*ValidationError] that wraps [ErrInvalidValue].
 func decimalRange(
 	field, ocppType, rule, section string,
@@ -531,21 +529,12 @@ func decimalRange(
 		return nil
 	}
 
-	number, _ := new(big.Rat).SetString(value.String())
-	if (low == "" || number.Cmp(ratOf(low)) != ratLess) &&
-		(high == "" || number.Cmp(ratOf(high)) != ratGreater) {
+	if (low == "" || value.Compare(Decimal{value: low}) >= equal) &&
+		(high == "" || value.Compare(Decimal{value: high}) <= equal) {
 		return nil
 	}
 
 	return invalidValue(field, ocppType, value.String(), rule, section)
-}
-
-// ratOf returns the exact value of the decimal text bound, a constant of
-// this package.
-func ratOf(bound string) *big.Rat {
-	number, _ := new(big.Rat).SetString(bound)
-
-	return number
 }
 
 // plainStringType is the spec type of the plain string fields that hold a
