@@ -5,7 +5,9 @@
 MODULE := $(shell go list -m)
 NAME := $(notdir $(MODULE))
 DATE := $(shell date +%Y)
-FUZZ_TIME ?= 5s
+# A number of inputs, because Go can fail without a reason when a time ends
+# (https://github.com/golang/go/issues/75804).
+FUZZ_TIME ?= 100000x
 FUZZPROCS ?= 4
 # test-fuzz runs part FUZZ_SHARD of FUZZ_SHARDS of the fuzz targets.
 FUZZ_SHARD ?= 1
@@ -67,7 +69,7 @@ test-example: ## Run the runnable examples (Example functions) only.
 	@echo -e "\n--- \033[1;32mExamples\033[0m ---"
 	@go test -mod=readonly -count=1 -run '^Example' ./...
 
-test-fuzz: ## Run each fuzz target for FUZZ_TIME (default 5s), one at a time.
+test-fuzz: ## Run each fuzz target for FUZZ_TIME (default 100000x, inputs), one at a time.
 	@echo -e "\n--- \033[1;32mFuzz\033[0m ---"
 	@pkgs="$$(go list ./...)" || exit 1; \
 	count=0; \
