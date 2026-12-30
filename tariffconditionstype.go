@@ -21,7 +21,7 @@ const (
 	startTimeOfDayRule = "Optional. Start time of day in local time. Format" +
 		" as per RFC 3339: time-hour \":\" time-minute Must be in 24h " +
 		"format with leading zeros. Hour/Minute separator: \":\" Regex: " +
-		"([0-1][0-9]\\|2[0-3]):[0-5][0-9]"
+		"([0-1][0-9]|2[0-3]):[0-5][0-9]"
 	// endTimeOfDayRule is the description of endTimeOfDay in section 2.97.
 	endTimeOfDayRule = "Optional. End time of day in local time. Same " +
 		"syntax as startTimeOfDay. If end time < start time then the " +
@@ -29,9 +29,9 @@ const (
 		"use: 00:00."
 	// validFromDateRule is the description of validFromDate in section 2.97.
 	validFromDateRule = "Optional. Start date in local time, for example: " +
-		"2015-12- 24. Valid from this day (inclusive). Format as per RFC " +
+		"2015-12-24. Valid from this day (inclusive). Format as per RFC " +
 		"3339: full-date Regex: " +
-		"([12][0-9]{3})-(0[1-9]\\|1[0-2])-(0[1-9]\\|[12][0-9]\\|3[01])"
+		"([12][0-9]{3})-(0[1-9]|1[0-2])-(0[1-9]|[12][0-9]|3[01])"
 	// validToDateRule is the description of validToDate in section 2.97.
 	validToDateRule = "Optional. End date in local time, for example: " +
 		"2015-12-27. Valid until this day (exclusive). Same syntax as " +
@@ -49,7 +49,7 @@ type TariffConditionsTypeFields struct {
 	// StartTimeOfDay is startTimeOfDay, string, 0..1. Spec: "Optional. Start
 	// time of day in local time. Format as per RFC 3339: time-hour ":"
 	// time-minute Must be in 24h format with leading zeros. Hour/Minute
-	// separator: ":" Regex: ([0-1][0-9]\|2[0-3]):[0-5][0-9]" Set it to nil to
+	// separator: ":" Regex: ([0-1][0-9]|2[0-3]):[0-5][0-9]" Set it to nil to
 	// leave the field absent.
 	StartTimeOfDay *string
 	// EndTimeOfDay is endTimeOfDay, string, 0..1. Spec: "Optional. End time of
@@ -62,9 +62,9 @@ type TariffConditionsTypeFields struct {
 	// leave the field absent; an empty list also leaves it absent.
 	DayOfWeek []DayOfWeekEnumType
 	// ValidFromDate is validFromDate, string, 0..1. Spec: "Optional. Start date
-	// in local time, for example: 2015-12- 24. Valid from this day (inclusive).
+	// in local time, for example: 2015-12-24. Valid from this day (inclusive).
 	// Format as per RFC 3339: full-date Regex:
-	// ([12][0-9]{3})-(0[1-9]\|1[0-2])-(0[1-9]\|[12][0-9]\|3[01])" Set it to nil
+	// ([12][0-9]{3})-(0[1-9]|1[0-2])-(0[1-9]|[12][0-9]|3[01])" Set it to nil
 	// to leave the field absent.
 	ValidFromDate *string
 	// ValidToDate is validToDate, string, 0..1. Spec: "Optional. End date in
@@ -217,12 +217,12 @@ type TariffConditionsType struct {
 //   - EndTimeOfDay, when set, is a time of day "hh:mm" in 24h format (section
 //     2.97). An empty value wraps [ErrEmptyValue]; any other value wraps
 //     [ErrInvalidValue].
-//   - ValidFromDate, when set, is a full date "yyyy-mm-dd" (section 2.97). An
-//     empty value wraps [ErrEmptyValue]; any other value wraps
-//     [ErrInvalidValue].
-//   - ValidToDate, when set, is a full date "yyyy-mm-dd" (section 2.97). An
-//     empty value wraps [ErrEmptyValue]; any other value wraps
-//     [ErrInvalidValue].
+//   - ValidFromDate, when set, is a date of the calendar, written "yyyy-mm-dd"
+//     (section 2.97). An empty value wraps [ErrEmptyValue]; any other
+//     value wraps [ErrInvalidValue].
+//   - ValidToDate, when set, is a date of the calendar, written "yyyy-mm-dd"
+//     (section 2.97). An empty value wraps [ErrEmptyValue]; any other
+//     value wraps [ErrInvalidValue].
 func NewTariffConditionsType(
 	fields TariffConditionsTypeFields,
 ) (TariffConditionsType, error) {

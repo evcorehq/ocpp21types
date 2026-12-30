@@ -7,6 +7,7 @@ import (
 	"regexp"
 	"strconv"
 	"strings"
+	"time"
 )
 
 var (
@@ -567,29 +568,40 @@ var (
 // [ErrEmptyValue] for an empty value and [ErrInvalidValue] for a value that
 // does not match the regex of the spec.
 func localTimeOfDay(field, rule, section string, value *string) error {
-	return matchString(field, rule, section, value, timeOfDayPattern)
+	return matchString(
+		field, rule, section, value, timeOfDayPattern.MatchString,
+	)
 }
 
 // localDate checks an optional string field that holds a local full date
 // "yyyy-mm-dd". It returns a [*ValidationError] that wraps [ErrEmptyValue]
 // for an empty value and [ErrInvalidValue] for a value that does not match
-// the regex of the spec.
+// the regex of the spec or is not a date of the calendar.
 func localDate(field, rule, section string, value *string) error {
-	return matchString(field, rule, section, value, datePattern)
+	return matchString(field, rule, section, value, isFullDate)
 }
 
-// matchString checks an optional string field against pattern.
+// isFullDate tells whether text is a full-date of RFC 3339, which the spec
+// asks for. Section 5.7 of the RFC limits the day by the month and the year;
+// the regex of the spec does not.
+func isFullDate(text string) bool {
+	_, err := time.Parse(time.DateOnly, text)
+
+	return err == nil && datePattern.MatchString(text)
+}
+
+// matchString checks an optional string field with matches.
 func matchString(
 	field, rule, section string,
 	value *string,
-	pattern *regexp.Regexp,
+	matches func(string) bool,
 ) error {
 	switch {
 	case value == nil:
 		return nil
 	case *value == "":
 		return emptyValue(field, plainStringType, rule, section)
-	case pattern.MatchString(*value):
+	case matches(*value):
 		return nil
 	default:
 		return invalidValue(field, plainStringType, *value, rule, section)
