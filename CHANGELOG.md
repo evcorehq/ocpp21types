@@ -23,18 +23,22 @@ links the pull request.
   `attributeValue` of a variable that holds a password, a PIN or a key, such as
   `BasicAuthPassword`. `String()` of `LogParametersType` and `FirmwareType`
   hides the user name and the password of the URL (N01.FR.17).
+  ([#43](https://github.com/evcorehq/ocpp21types/pull/43))
 
 ### Documentation
 
 - The godoc of `LimitMaxDischargeTypeFields.PctMaxDischargePower` quotes the
   text of errata 2026-09, item 2.28.
+  ([#43](https://github.com/evcorehq/ocpp21types/pull/43))
 
 ### Tests
 
 - A test checks that each class copies its pointers and lists, in the
   constructor and in the accessors.
+  ([#43](https://github.com/evcorehq/ocpp21types/pull/43))
 - A test checks that the name of each enumeration constant matches its value, so
   two swapped values fail.
+  ([#43](https://github.com/evcorehq/ocpp21types/pull/43))
 
 ### Build System
 

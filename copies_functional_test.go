@@ -21,7 +21,8 @@ var (
 	// returnedField finds an accessor that returns a pointer or a list of the
 	// class itself.
 	returnedField = regexp.MustCompile(
-		`func \(\w+ \w+\) (\w+)\(\) (?:\*|\[\])[^\n]*\{\n\treturn \w+\.\w+\n\}`,
+		`func \(\w+ \w+\) (\w+)\(\) (?:\*|\[\])[^\n]*\{\n` +
+			`(?:\t[^\n]*\n|\n)*?\t+return \w+\.\w+\n`,
 	)
 )
 
