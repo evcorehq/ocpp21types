@@ -51,6 +51,7 @@ links the pull request.
 - `scripts/release.sh` does not fuzz again: Full tests did it for the same files.
 - `make test-fuzz` runs each target for a number of inputs, not for a time. With
   a time, Go can fail when no input failed.
+  ([#45](https://github.com/evcorehq/ocpp21types/pull/45))
 
 ## [1.1.2] - 2026-12-30
 
