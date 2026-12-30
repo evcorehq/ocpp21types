@@ -162,9 +162,10 @@ func (g GetVariableResultType) CustomData() *CustomDataType {
 	return copyPointer(g.customData)
 }
 
-// String returns a text form of the [GetVariableResultType] for debugging.
-// It lists each field that is set, in spec order, under its spec field
-// name. For example:
+// String returns a text form of the [GetVariableResultType] for debugging. It
+// lists each field that is set, in spec order, under its spec field name. It
+// hides the attributeValue of a variable that holds a password, a PIN or a key.
+// For example:
 //
 //	GetVariableResultType{attributeStatus: Accepted, attributeValue: 32,
 //		component: ComponentType{name: EVSE},
@@ -175,7 +176,11 @@ func (g GetVariableResultType) String() string {
 	text := newClassText("GetVariableResultType")
 	text.add("attributeStatus", g.attributeStatus.String())
 	addOptional(text, "attributeType", g.attributeType)
-	addOptional(text, "attributeValue", g.attributeValue)
+
+	if g.attributeValue != nil {
+		text.addVariableValue(g.variable, g.attributeValue.String())
+	}
+
 	text.add("component", g.component.String())
 	text.add("variable", g.variable.String())
 	addOptional(text, "attributeStatusInfo", g.attributeStatusInfo)
