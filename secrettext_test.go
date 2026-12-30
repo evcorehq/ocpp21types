@@ -75,6 +75,14 @@ func TestClassText_addURL(t *testing.T) {
 		},
 		{"none", "https://csms.org/logs", "https://csms.org/logs"},
 		{
+			"user only", "https://cs1@csms.org/logs",
+			"https://[hidden]@csms.org/logs",
+		},
+		{
+			"at sign in the path", "https://csms.org/logs/a@b",
+			"https://csms.org/logs/a@b",
+		},
+		{
 			"at sign in the query", "https://csms.org/logs?to=a@b",
 			"https://csms.org/logs?to=a@b",
 		},

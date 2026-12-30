@@ -26,11 +26,12 @@ type LimitMaxDischargeTypeFields struct {
 	// Priority is priority, integer, 0 <= val, 1..1. Spec: "Required. Priority
 	// of setting (0=highest)"
 	Priority Integer
-	// PctMaxDischargePower is pctMaxDischargePower, decimal, 0..1. Spec (Errata
-	// 2026-09, item 2.28): "Should be treated as required. The value specifies
-	// a percentage (0 to 100) of the rated maximum discharge power of EV. If
-	// present, the PowerMonitoring MonitoringMustTrip curve becomes active when
-	// power exceeds this percentage." Set it to nil to leave the field absent.
+	// PctMaxDischargePower is pctMaxDischargePower, decimal, 0..1. Spec: "Should
+	// be treated as required. The value specifies a percentage (0 to 100) of the
+	// rated maximum discharge power of EV. If present, the PowerMonitoring
+	// MonitoringMustTrip curve becomes active when power exceeds this
+	// percentage." Errata 2026-09, item 2.28, replaces the Edition 2 text with
+	// this one. Set it to nil to leave the field absent.
 	PctMaxDischargePower *Decimal
 	// StartTime is startTime, dateTime, 0..1. Spec: "Optional. Time when this
 	// setting becomes active" Set it to nil to leave the field absent.
