@@ -34,6 +34,10 @@ links the pull request.
   took almost 2 seconds, so a few messages could keep the CSMS busy (section
   2.1.4).
   ([#44](https://github.com/evcorehq/ocpp21types/pull/44))
+- `NewDateTime` accepts a leap second, such as `2016-12-31T23:59:60Z`, which RFC
+  3339 section 5.7 allows at the end of a month in UTC. It was refused as a
+  package limit. `String` keeps second 60. `Value` returns the next second,
+  because `time.Time` has no second 60.
 
 ### Documentation
 

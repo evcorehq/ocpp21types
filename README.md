@@ -185,7 +185,7 @@ The design is the one of `ocpp16types` v1.0.1:
 | `identifierString[0..n]` | `IdentifierString6`, `IdentifierString20`, `IdentifierString32`, `IdentifierString36`, `IdentifierString40`, `IdentifierString50`, `IdentifierString128`, `IdentifierString255` | Only `a-z`, `A-Z`, `0-9`, `*-_=:+\|@.`; at most n characters; case-insensitive `Equal` |
 | `integer` | `Integer` | 32 bit (31 bit resolution, 1 sign bit) |
 | `decimal` | `Decimal` | Decimal notation; exact value |
-| `dateTime` | `DateTime` | RFC 3339; at most 3 decimal places (Generic, section 3.1) |
+| `dateTime` | `DateTime` | RFC 3339, also a leap second (`23:59:60`); at most 3 decimal places (Generic, section 3.1) |
 
 The lengths are the ones that the datatypes of Part 2 use. `passwordString`
 and `AnyType` get no type: no datatype uses them. A `boolean` field is a Go

@@ -64,15 +64,17 @@ const (
 	// section 3.1 allows.
 	maxFractionDigits = 3
 	// leapSecond is second 60, which ISO 8601 and RFC 3339 allow for a
-	// leap second. time.Time cannot hold it.
+	// leap second.
 	leapSecond = "60"
-	// lastSecond replaces a leap second for the range check of time.Parse,
-	// which rejects second 60.
+	// lastSecond replaces a leap second in the text that time.Parse reads
+	// and in the value of a DateTime, because time.Time has no second 60.
 	lastSecond = "59"
 	// leapSecondHour and leapSecondMinute are the UTC hour and minute of a
-	// leap second: 23:59:60 UTC (RFC 3339 section 5.7).
+	// leap second: 23:59:60 UTC (RFC 3339 section 5.7). firstDay is the day
+	// after it, because a leap second is at the end of a month.
 	leapSecondHour   = 23
 	leapSecondMinute = 59
+	firstDay         = 1
 )
 
 // DateTime is the OCPP 2.1 primitive datatype dateTime: a point in time
@@ -94,6 +96,10 @@ const (
 // time, because DateTime stores every value in UTC. For example,
 // "2024-01-15T15:30:00+05:00" and "2024-01-15T10:30:00Z" are ==.
 //
+// A DateTime can be a leap second, such as "2016-12-31T23:59:60Z". It is not
+// equal to the second before it or after it, and String writes second 60.
+// [DateTime.Value] says what a [time.Time] makes of it.
+//
 // The zero value DateTime{} is a valid value: 0001-01-01T00:00:00Z, the
 // zero value of [time.Time]. A required dateTime field that is not set
 // therefore holds that point in time and passes validation.
@@ -101,7 +107,11 @@ const (
 // Spec: OCPP 2.1 Edition 2, Part 2, Generic, section 2.1.4 Primitive
 // Datatypes and section 3.1 Time Format Requirements.
 type DateTime struct {
+	// value is the point in time in UTC. In a leap second it holds second
+	// 59, because time.Time has no second 60.
 	value time.Time
+	// leapSecond reports that the second is 60, not 59.
+	leapSecond bool
 }
 
 // NewDateTime creates a [DateTime] from an RFC 3339 date-time (section
@@ -134,13 +144,13 @@ type DateTime struct {
 //   - [ErrEmptyValue] if value is empty (section 3.1).
 //   - [ErrInvalidValue] if value does not have the shape above, if a field
 //     is out of range (for example month 13, February 30, hour 24 or an
-//     offset outside -23:59 to +23:59), or if second 60 is not at 23:59 UTC
-//     (section 3.1, RFC 3339).
+//     offset outside -23:59 to +23:59), or if second 60 is not the last
+//     second of a month in UTC (section 3.1). RFC 3339 section 5.7 allows
+//     second 60 only for a leap second, "at the end of months in which a
+//     leap second occurs". NewDateTime does not check that the month had
+//     one, because leap seconds are announced only months before.
 //   - ErrInvalidValue if the fraction has more than 3 digits, even when the
 //     extra digits are zeros (section 3.1).
-//   - ErrInvalidValue for a leap second (second 60 at 23:59 UTC, as in
-//     "2016-12-31T23:59:60Z"). RFC 3339 allows it, but time.Time cannot
-//     hold it. This is a package limit: the error has no spec section.
 //   - ErrInvalidValue if the value in UTC falls outside the years 0000 to
 //     9999, as "0000-01-01T00:00:00+01:00" (year -1 in UTC) does. RFC 3339
 //     allows it, but DateTime stores the value in UTC and String writes a
@@ -151,8 +161,7 @@ type DateTime struct {
 // that error. It then checks the offset, the fraction and the range of the
 // fields, and reports every one of them that fails, joined (see
 // [ValidationErrors]). The range is checked only when the offset is valid.
-// The two package limits come last, so a value with a field out of range,
-// such as "2024-02-30T23:59:60Z", always gets the range error.
+// The check of a leap second and the package limit come last.
 func NewDateTime(value string) (DateTime, error) {
 	if value == "" {
 		return DateTime{}, emptyValue(
@@ -181,58 +190,45 @@ func NewDateTime(value string) (DateTime, error) {
 		return DateTime{}, err
 	}
 
-	err = checkPackageLimits(value, parts, timestamp.UTC())
+	utc := timestamp.UTC()
+
+	if parts.leapSecond && !endsMonth(utc) {
+		return DateTime{}, invalidValue(
+			"",
+			dateTimeType,
+			value,
+			dateTimeRule+" [second 60 is a leap second, which happens "+
+				"only at 23:59:60 UTC on the last day of a month]",
+			dateTimeSection,
+		)
+	}
+
+	err = checkYear(value, utc)
 	if err != nil {
 		return DateTime{}, err
 	}
 
-	return newDateTimeUTC(value, timestamp.UTC())
+	return DateTime{
+		value:      utc,
+		leapSecond: parts.leapSecond,
+	}, nil
 }
 
-// checkPackageLimits checks a leap second, which RFC 3339 allows but
-// [time.Time] cannot hold. It runs after the range check, so it sees only
-// values whose fields are in range. utc is the value in UTC, with a leap
-// second read as second 59.
-func checkPackageLimits(
-	input string,
-	parts dateTimeParts,
-	utc time.Time,
-) error {
-	if parts.leapSecond {
-		// RFC 3339 section 5.7 allows second 60 only for a leap second,
-		// which happens at 23:59:60 UTC.
-		if utc.Hour() != leapSecondHour || utc.Minute() != leapSecondMinute {
-			return invalidValue(
-				"",
-				dateTimeType,
-				input,
-				dateTimeRule+" [second 60 is a leap second, which "+
-					"happens only at 23:59:60 UTC]",
-				dateTimeSection,
-			)
-		}
-
-		return invalidValue(
-			"",
-			dateTimeType,
-			input,
-			"package limit: time.Time cannot hold a leap second "+
-				"(second 60)",
-			"",
-		)
-	}
-
-	return nil
+// endsMonth reports whether utc is in the last minute of a month, the only
+// place of a leap second (RFC 3339 section 5.7).
+func endsMonth(utc time.Time) bool {
+	return utc.Hour() == leapSecondHour &&
+		utc.Minute() == leapSecondMinute &&
+		utc.Add(time.Minute).Day() == firstDay
 }
 
-// newDateTimeUTC checks the year of a UTC value and returns the [DateTime].
-// input is the value that the caller gave, for the error. The year check is
-// a package limit, not a rule of RFC 3339: "0000-01-01T00:00:00+01:00" is a
-// valid RFC 3339 value, but its year in UTC is -1, which String cannot
-// write.
-func newDateTimeUTC(input string, utc time.Time) (DateTime, error) {
+// checkYear checks the year of a UTC value. input is the value that the
+// caller gave, for the error. The year check is a package limit, not a rule
+// of RFC 3339: "0000-01-01T00:00:00+01:00" is a valid RFC 3339 value, but
+// its year in UTC is -1, which String cannot write.
+func checkYear(input string, utc time.Time) error {
 	if year := utc.Year(); year < minDateTimeYear || year > maxDateTimeYear {
-		return DateTime{}, invalidValue(
+		return invalidValue(
 			"",
 			dateTimeType,
 			input,
@@ -247,7 +243,7 @@ func newDateTimeUTC(input string, utc time.Time) (DateTime, error) {
 		)
 	}
 
-	return DateTime{value: utc}, nil
+	return nil
 }
 
 // dateTimeParts is the result of splitDateTime.
@@ -291,11 +287,8 @@ func checkDateTimeRules(
 	if offsetErr == nil {
 		var parseErr error
 
-		// time.Parse checks the range of every field first, so that a
-		// value with a field out of range, such as
-		// "2024-02-30T23:59:60Z", gets the range error, not a package
-		// limit. time.Parse rejects second 60, so the check reads a leap
-		// second as second 59.
+		// time.Parse rejects second 60, so it reads a leap second as
+		// second 59.
 		timestamp, parseErr = time.Parse(time.RFC3339Nano, parts.normalized)
 		if parseErr != nil {
 			errs = append(errs, invalidValue(
@@ -455,8 +448,15 @@ func validateOffset(input string) error {
 	return nil
 }
 
-// Value returns the point in time as a [time.Time] in UTC.
+// Value returns the point in time as a [time.Time] in UTC. A time.Time has
+// no second 60. For a leap second, Value returns the time one second after
+// 23:59:59, as POSIX does: "2016-12-31T23:59:60Z" becomes 2017-01-01
+// 00:00:00 UTC. String returns the exact value.
 func (d DateTime) Value() time.Time {
+	if d.leapSecond {
+		return d.value.Add(time.Second)
+	}
+
 	return d.value
 }
 
@@ -465,5 +465,11 @@ func (d DateTime) Value() time.Time {
 // they are not zero (section 3.1 recommends to omit them). A DateTime holds
 // at most 3 fraction digits, so String never writes more than 3.
 func (d DateTime) String() string {
-	return d.value.Format(time.RFC3339Nano)
+	text := d.value.Format(time.RFC3339Nano)
+
+	if !d.leapSecond {
+		return text
+	}
+
+	return text[:secondsEnd-len(leapSecond)] + leapSecond + text[secondsEnd:]
 }
