@@ -27,6 +27,8 @@ links the pull request.
   ([#38](https://github.com/evcorehq/ocpp21types/pull/38))
 - CI also shows the compile errors of `go vet` at their line in the pull request.
   ([#38](https://github.com/evcorehq/ocpp21types/pull/38))
+- CI shows the last diagnostic of a tool also when its output has no line break
+  at the end.
 
 ## [1.1.1] - 2026-12-28
 
