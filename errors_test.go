@@ -5,6 +5,7 @@ package ocpp21types
 import (
 	"errors"
 	"fmt"
+	"strconv"
 	"strings"
 	"testing"
 )
@@ -213,10 +214,16 @@ func TestValidationErrors_TypedNil(t *testing.T) {
 
 	var typedNil *ValidationError
 
+	// strconv.NumError wraps an error and does not call its Error method.
+	// fmt.Errorf calls it, which is a nil dereference here. fmt recovers from
+	// it, but the Go runtime can crash on Windows
+	// (https://go.dev/issue/81238).
+	wrapped := &strconv.NumError{Func: "", Num: "", Err: typedNil}
+
 	for name, err := range map[string]error{
 		"typed nil":         typedNil,
 		"joined typed nil":  errors.Join(typedNil, errOther),
-		"wrapped typed nil": fmt.Errorf("wrapped: %w", typedNil),
+		"wrapped typed nil": wrapped,
 	} {
 		if got := ValidationErrors(err); got != nil {
 			t.Errorf("%s: ValidationErrors() = %v, want nil", name, got)
