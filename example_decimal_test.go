@@ -62,3 +62,22 @@ func ExampleDecimal_Float64() {
 	// 16.5 <nil>
 	// true
 }
+
+func ExampleDecimal_Compare() {
+	setpoint, err := types.NewDecimal("16.5")
+	if err != nil {
+		fmt.Println(err)
+
+		return
+	}
+
+	limit, err := types.NewDecimal("16.50")
+	if err != nil {
+		fmt.Println(err)
+
+		return
+	}
+
+	fmt.Println(setpoint.Compare(limit))
+	// Output: 0
+}

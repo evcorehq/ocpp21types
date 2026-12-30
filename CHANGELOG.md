@@ -17,6 +17,11 @@ links the pull request.
 
 ## [Unreleased]
 
+### Features
+
+- `Decimal.Compare` compares two decimals by their exact value, for the range
+  rules of a message (section 2.1.4).
+
 ### Bug Fixes
 
 - `String()` of `SetVariableDataType` and `GetVariableResultType` hides the
@@ -24,6 +29,9 @@ links the pull request.
   `BasicAuthPassword`. `String()` of `LogParametersType` and `FirmwareType`
   hides the user name and the password of the URL (N01.FR.17).
   ([#43](https://github.com/evcorehq/ocpp21types/pull/43))
+- The range check of a decimal field reads the digits once. A decimal of 1 MB
+  took almost 2 seconds, so a few messages could keep the CSMS busy (section
+  2.1.4).
 
 ### Documentation
 

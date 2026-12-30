@@ -293,6 +293,56 @@ func TestDecimal_Equal(t *testing.T) {
 	}
 }
 
+// Compare gives the order of the exact values, in both directions.
+func TestDecimal_Compare(t *testing.T) {
+	t.Parallel()
+
+	long := strings.Repeat("9", testDecimalHugeZeros)
+
+	for name, test := range map[string]struct {
+		first, second string
+		want          int
+	}{
+		"same number":           {"8.10", testLimitText, equal},
+		"minus zero":            {"-0", testZeroText, equal},
+		"more integer digits":   {"9", "10", less},
+		"integer part":          {"31.9", testIntegerText, less},
+		"fraction":              {testLimitText, testTwoDigitsText, less},
+		"no fraction":           {"8", testLimitText, less},
+		"small fraction":        {"0.09", "0.1", less},
+		"negative and zero":     {testNegativeText, testZeroText, less},
+		"negative and positive": {"-10", "7", less},
+		"two negatives":         {"-10", "-9", less},
+		"negative fractions":    {"-0.51", testNegativeText, less},
+		"last of many digits":   {long + ".8", long + ".9", less},
+	} {
+		t.Run(name, func(t *testing.T) {
+			t.Parallel()
+
+			first := decimalOf(t, test.first)
+			second := decimalOf(t, test.second)
+
+			got, reversed := first.Compare(second), second.Compare(first)
+			if got != test.want || reversed != -test.want {
+				t.Errorf("Compare() = %d, reversed %d; want %d", got, reversed,
+					test.want)
+			}
+		})
+	}
+}
+
+// decimalOf returns the Decimal of a valid text.
+func decimalOf(t *testing.T, text string) Decimal {
+	t.Helper()
+
+	decimal, err := NewDecimal(text)
+	if err != nil {
+		t.Fatalf(errUnexpectedFmt, err)
+	}
+
+	return decimal
+}
+
 func TestDecimal_Float64TooLarge(t *testing.T) {
 	t.Parallel()
 

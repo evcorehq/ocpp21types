@@ -1,6 +1,7 @@
 package ocpp21types
 
 import (
+	"cmp"
 	"fmt"
 	"strconv"
 	"strings"
@@ -18,6 +19,9 @@ const (
 	decimalMinus = "-"
 	// decimalPlus is the optional sign of a positive Decimal.
 	decimalPlus = "+"
+	// less and greater are results of [Decimal.Compare].
+	less    = -1
+	greater = 1
 	// float64BitSize is the bit size used to format float64 values.
 	float64BitSize = 64
 	// float64Zero is the float64 value 0.
@@ -171,6 +175,38 @@ func (d Decimal) FractionDigits() int {
 	_, fraction, _ := strings.Cut(d.value, decimalPoint)
 
 	return len(fraction)
+}
+
+// Compare returns -1 if d is less than other, 0 if they hold the same number,
+// and +1 if d is greater than other. It compares the exact values, digit by
+// digit, so a long decimal costs no more than reading its text.
+func (d Decimal) Compare(other Decimal) int {
+	first, isNegative := cutSign(d.String())
+	second, isOtherNegative := cutSign(other.String())
+
+	switch {
+	case isNegative && isOtherNegative:
+		return compareUnsigned(second, first)
+	case isNegative:
+		return less
+	case isOtherNegative:
+		return greater
+	default:
+		return compareUnsigned(first, second)
+	}
+}
+
+// compareUnsigned compares two decimals in canonical form without a sign. A
+// longer integer part is a greater number, because it has no leading zeros.
+func compareUnsigned(first, second string) int {
+	firstInteger, firstFraction, _ := strings.Cut(first, decimalPoint)
+	secondInteger, secondFraction, _ := strings.Cut(second, decimalPoint)
+
+	return cmp.Or(
+		cmp.Compare(len(firstInteger), len(secondInteger)),
+		strings.Compare(firstInteger, secondInteger),
+		strings.Compare(firstFraction, secondFraction),
+	)
 }
 
 // Float64 returns the float64 nearest to the value. A float64 cannot hold
