@@ -106,22 +106,28 @@ func ExampleNewDateTime_lowerCase() {
 	// 2024-01-15T10:30:00Z <nil>
 }
 
-// ExampleNewDateTime_leapSecond shows that a leap second is rejected:
-// time.Time cannot hold second 60, so this is a package limit.
+// ExampleNewDateTime_leapSecond shows that a leap second keeps its second 60.
+// A [time.Time] has no second 60, so Value returns the next second.
 func ExampleNewDateTime_leapSecond() {
-	_, err := types.NewDateTime("2016-12-31T23:59:60Z")
-	fmt.Println(errors.Is(err, types.ErrInvalidValue))
+	dateTime, err := types.NewDateTime("2016-12-31T23:59:60Z")
+	if err != nil {
+		return
+	}
+
+	fmt.Println(dateTime)
+	fmt.Println(dateTime.Value())
 	// Output:
-	// true
+	// 2016-12-31T23:59:60Z
+	// 2017-01-01 00:00:00 +0000 UTC
 }
 
 // ExampleNewDateTime_rangeOrPackageLimit shows how to tell a value that
 // breaks section 3.1 from a value that only meets a package limit. Second
-// 60 is a leap second only at 23:59 UTC; at 22:59 UTC it is out of range.
-// A package limit has an empty Section.
+// 60 is a leap second only at 23:59 UTC on the last day of a month. A
+// package limit has an empty Section.
 func ExampleNewDateTime_rangeOrPackageLimit() {
 	for _, input := range []string{
-		"2016-12-31T23:59:60Z",      // a leap second: package limit
+		"9999-12-31T23:59:59-01:00", // year 10000 in UTC: package limit
 		"2016-12-31T23:59:60+01:00", // 22:59:60 UTC: out of range
 	} {
 		_, err := types.NewDateTime(input)
@@ -134,6 +140,6 @@ func ExampleNewDateTime_rangeOrPackageLimit() {
 		fmt.Printf("%s section=%q\n", input, verr.Section)
 	}
 	// Output:
-	// 2016-12-31T23:59:60Z section=""
+	// 9999-12-31T23:59:59-01:00 section=""
 	// 2016-12-31T23:59:60+01:00 section="Generic 3.1"
 }

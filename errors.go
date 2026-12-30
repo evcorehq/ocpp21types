@@ -24,9 +24,9 @@ var (
 	// is too long or an identifierString with a character outside its
 	// character set (Part 2, section 2.1.4 Primitive Datatypes). It is also
 	// the sentinel error for a package limit: a value that the spec allows
-	// but that the package cannot hold or convert. There are three: a leap
-	// second and a year outside 0000 to 9999 in UTC in [NewDateTime], and a
-	// value that [Decimal.Float64] cannot convert. For a package limit,
+	// but that the package cannot hold or convert. There are two: a year
+	// outside 0000 to 9999 in UTC in [NewDateTime], and a value that
+	// [Decimal.Float64] cannot convert. For a package limit,
 	// [ValidationError] Section is empty and Rule starts with
 	// "package limit: ". The godoc of each constructor lists the rules it
 	// checks and the spec section of each rule. Use [errors.Is] to check
@@ -91,8 +91,8 @@ type ValidationError struct {
 	// Datatypes), "Generic 3.1" (Time Format Requirements), "Datatypes
 	// 2.N", "Enumerations 3.N" or "Appendices 7.N" (Part 2 - Appendices,
 	// chapter 7). Section is empty when no section states the
-	// rule: a package limit, such as a leap second, which time.Time cannot
-	// hold, or the decimal notation of [NewDecimal].
+	// rule: a package limit, such as a date-time with a year outside 0000
+	// to 9999 in UTC, or the decimal notation of [NewDecimal].
 	//
 	// To find a package limit, check the Rule prefix, not an empty Section.
 	Section string

@@ -362,10 +362,7 @@ func checkPackageLimit(t *testing.T, name string, err error) {
 func TestValidationError_PackageLimits(t *testing.T) {
 	t.Parallel()
 
-	_, err := NewDateTime("2016-12-31T23:59:60Z")
-	checkPackageLimit(t, "leap second", err)
-
-	_, err = NewDateTime("9999-12-31T23:59:59-01:00")
+	_, err := NewDateTime("9999-12-31T23:59:59-01:00")
 	checkPackageLimit(t, "year after 9999 in UTC", err)
 
 	huge, err := NewDecimal(
