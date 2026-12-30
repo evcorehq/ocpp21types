@@ -581,10 +581,14 @@ except for the module name.
 | Workflow | When it runs |
 |---|---|
 | CI | Every pull request to `main` and every push to `main` |
-| Security (`govulncheck`, `go mod verify`) | Every pull request, every push to `main`, Sundays 06:00 UTC |
+| Security (`govulncheck`, `go mod verify`) | Sundays 06:00 UTC, on demand |
 | Full tests (tests on Linux, macOS and Windows; fuzz and benchmarks) | Every push to a `release/` branch, Sundays 06:00 UTC, on demand |
 | Go Report Card | Every tag |
 | Release | Every pushed `v*` tag |
+
+On `main`, the jobs of CI skip their work when a pull request passed with the
+same files. They run when no pull request did, or when `main` has no Go cache
+for the week or the dependencies. Pull requests read that cache.
 
 The CI workflow has these jobs:
 

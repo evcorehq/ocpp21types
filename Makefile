@@ -7,6 +7,9 @@ NAME := $(notdir $(MODULE))
 DATE := $(shell date +%Y)
 FUZZ_TIME ?= 5s
 FUZZPROCS ?= 4
+# test-fuzz runs part FUZZ_SHARD of FUZZ_SHARDS of the fuzz targets.
+FUZZ_SHARD ?= 1
+FUZZ_SHARDS ?= 1
 BENCH_TIME ?= 1s
 # Bash with pipefail, so a test run piped to tee still fails the target.
 SHELL := /bin/bash
@@ -67,9 +70,12 @@ test-example: ## Run the runnable examples (Example functions) only.
 test-fuzz: ## Run each fuzz target for FUZZ_TIME (default 5s), one at a time.
 	@echo -e "\n--- \033[1;32mFuzz\033[0m ---"
 	@pkgs="$$(go list ./...)" || exit 1; \
+	count=0; \
 	for pkg in $$pkgs; do \
 		targets="$$(go test -list '^Fuzz' "$$pkg")" || { echo "$$targets"; exit 1; }; \
 		for target in $$(grep '^Fuzz' <<<"$$targets"); do \
+			count=$$((count + 1)); \
+			[ $$((count % $(FUZZ_SHARDS))) -eq $$(($(FUZZ_SHARD) % $(FUZZ_SHARDS))) ] || continue; \
 			echo ">>> $$pkg $$target"; \
 			GOMAXPROCS=$(FUZZPROCS) go test -run '^$$' -fuzz="^$$target\$$" -fuzztime=$(FUZZ_TIME) -parallel=2 "$$pkg" || exit $$?; \
 		done; \
