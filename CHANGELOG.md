@@ -17,6 +17,20 @@ links the pull request.
 
 ## [Unreleased]
 
+### Bug Fixes
+
+- `NewTariffConditionsType` and `NewTariffConditionsFixedType` refuse a
+  `validFromDate` or `validToDate` that is not in the calendar, such as
+  2025-02-30. The spec asks for a full-date of RFC 3339 (sections 2.96 and
+  2.97).
+- The rule in the errors of these fields quotes the regex and the example of the
+  spec without the escape characters and the extra space of a table.
+
+### Tests
+
+- A test compares the limit of each list in the code with the cardinality in the
+  godoc of its field, which the schemas check.
+
 ### Build System
 
 - `scripts/release.sh` stops when the Full tests workflow did not pass for the

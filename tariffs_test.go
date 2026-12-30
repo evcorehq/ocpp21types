@@ -1421,7 +1421,9 @@ func TestTariffConditions_TimeAndDate(t *testing.T) {
 		)
 	}
 
-	for _, value := range []string{"", "2026-13-01", "2026-12-32", "26-12-24"} {
+	for _, value := range []string{
+		"", "2026-13-01", "2026-12-32", "26-12-24", "2025-02-30", "2100-02-29",
+	} {
 		fields := testTariffConditionsTypeFields(t)
 		fields.ValidFromDate = new(value)
 		fields.ValidToDate = new(value)
