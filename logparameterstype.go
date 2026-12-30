@@ -82,9 +82,9 @@ func (l LogParametersType) CustomData() *CustomDataType {
 	return copyPointer(l.customData)
 }
 
-// String returns a text form of the [LogParametersType] for debugging. It
-// lists each field that is set, in spec order, under its spec field name. For
-// example:
+// String returns a text form of the [LogParametersType] for debugging. It lists
+// each field that is set, in spec order, under its spec field name. It hides
+// the user name and the password of remoteLocation. For example:
 //
 //	LogParametersType{remoteLocation: https://example.com/logs,
 //		oldestTimestamp: 2026-12-01T00:00:00Z}
@@ -92,7 +92,7 @@ func (l LogParametersType) CustomData() *CustomDataType {
 // The format may change between releases; do not parse it.
 func (l LogParametersType) String() string {
 	text := newClassText("LogParametersType")
-	text.add("remoteLocation", l.remoteLocation.String())
+	text.addURL("remoteLocation", l.remoteLocation.String())
 	addOptional(text, "oldestTimestamp", l.oldestTimestamp)
 	addOptional(text, "latestTimestamp", l.latestTimestamp)
 	addOptional(text, "customData", l.customData)

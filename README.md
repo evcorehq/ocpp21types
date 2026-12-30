@@ -327,8 +327,11 @@ the same as an absent one: the JSON schemas give every optional list at
 least one item.
 
 `String()` hides the values of passwords, PINs and keys (`apnPassword`,
-`simPin`, the `password` and `key` of `VPNType`, `basicAuthPassword`), so
-that debugging output does not leak them. The accessors return them.
+`simPin`, the `password` and `key` of `VPNType`, `basicAuthPassword`). It
+also hides the `attributeValue` of a variable that holds one, such as
+`BasicAuthPassword`, and the user name and password in the URL of a
+`FirmwareType` or a `LogParametersType`. So debugging output does not leak
+them. The accessors return them.
 
 Rules that depend on a message field are left to the message library, for
 example "Required when UpdateType is Full" (`AuthorizationData`). So are

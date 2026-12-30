@@ -110,7 +110,8 @@ func (s SetVariableDataType) CustomData() *CustomDataType {
 }
 
 // String returns a text form of the [SetVariableDataType] for debugging. It
-// lists each field that is set, in spec order, under its spec field name.
+// lists each field that is set, in spec order, under its spec field name. It
+// hides the attributeValue of a variable that holds a password, a PIN or a key.
 // For example:
 //
 //	SetVariableDataType{attributeType: Target, attributeValue: 16,
@@ -121,7 +122,7 @@ func (s SetVariableDataType) CustomData() *CustomDataType {
 func (s SetVariableDataType) String() string {
 	text := newClassText("SetVariableDataType")
 	addOptional(text, "attributeType", s.attributeType)
-	text.add("attributeValue", s.attributeValue.String())
+	text.addVariableValue(s.variable, s.attributeValue.String())
 	text.add("component", s.component.String())
 	text.add("variable", s.variable.String())
 	addOptional(text, "customData", s.customData)

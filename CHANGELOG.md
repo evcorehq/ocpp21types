@@ -17,6 +17,25 @@ links the pull request.
 
 ## [Unreleased]
 
+### Bug Fixes
+
+- `String()` of `SetVariableDataType` and `GetVariableResultType` hides the
+  `attributeValue` of a variable that holds a password, a PIN or a key, such as
+  `BasicAuthPassword`. `String()` of `LogParametersType` and `FirmwareType`
+  hides the user name and the password of the URL (N01.FR.17).
+
+### Documentation
+
+- The godoc of `LimitMaxDischargeTypeFields.PctMaxDischargePower` quotes the
+  text of errata 2026-09, item 2.28.
+
+### Tests
+
+- A test checks that each class copies its pointers and lists, in the
+  constructor and in the accessors.
+- A test checks that the name of each enumeration constant matches its value, so
+  two swapped values fail.
+
 ### Build System
 
 - CI keeps the Go modules and the compiled code between runs, and skips its jobs

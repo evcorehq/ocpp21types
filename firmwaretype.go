@@ -102,9 +102,9 @@ func (f FirmwareType) CustomData() *CustomDataType {
 	return copyPointer(f.customData)
 }
 
-// String returns a text form of the [FirmwareType] for debugging. It lists
-// each field that is set, in spec order, under its spec field name. For
-// example:
+// String returns a text form of the [FirmwareType] for debugging. It lists each
+// field that is set, in spec order, under its spec field name. It hides the
+// user name and the password of location. For example:
 //
 //	FirmwareType{location: https://example.com/fw.bin,
 //		retrieveDateTime: 2026-12-14T02:00:00Z}
@@ -112,7 +112,7 @@ func (f FirmwareType) CustomData() *CustomDataType {
 // The format may change between releases; do not parse it.
 func (f FirmwareType) String() string {
 	text := newClassText("FirmwareType")
-	text.add("location", f.location.String())
+	text.addURL("location", f.location.String())
 	text.add("retrieveDateTime", f.retrieveDateTime.String())
 	addOptional(text, "installDateTime", f.installDateTime)
 	addOptional(text, "signingCertificate", f.signingCertificate)
