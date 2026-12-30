@@ -93,10 +93,14 @@ jobs:
   # every pull request. They run here. The race detector runs on every
   # pull request, in the coverage run.
   suites:
-    name: Fuzz + Bench
+    name: Fuzz + Bench (${{ matrix.shard }}/3)
     runs-on: ubuntu-latest
     permissions:
       contents: read
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2, 3]
     steps:
       - name: Checkout repository
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -108,7 +112,8 @@ jobs:
           cache: false
 
       - name: Run fuzzers (short)
-        run: FUZZPROCS=4 make test-fuzz
+        run: FUZZPROCS=4 make test-fuzz FUZZ_SHARD=${{ matrix.shard }} FUZZ_SHARDS=3
 
       - name: Run benchmarks (smoke)
+        if: ${{ matrix.shard == 1 }}
         run: make test-bench
