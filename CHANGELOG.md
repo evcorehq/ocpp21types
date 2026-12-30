@@ -21,6 +21,7 @@ links the pull request.
 
 - `Decimal.Compare` compares two decimals by their exact value, for the range
   rules of a message (section 2.1.4).
+  ([#44](https://github.com/evcorehq/ocpp21types/pull/44))
 
 ### Bug Fixes
 
@@ -32,6 +33,7 @@ links the pull request.
 - The range check of a decimal field reads the digits once. A decimal of 1 MB
   took almost 2 seconds, so a few messages could keep the CSMS busy (section
   2.1.4).
+  ([#44](https://github.com/evcorehq/ocpp21types/pull/44))
 
 ### Documentation
 
