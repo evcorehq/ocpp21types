@@ -17,6 +17,8 @@ links the pull request.
 
 ## [Unreleased]
 
+## [1.2.0] - 2026-12-31
+
 ### Features
 
 - `Decimal.Compare` compares two decimals by their exact value, for the range
@@ -367,7 +369,8 @@ check every constructor that reads text or a number.
   `bench`) of the primitives and the largest classes
   ([#17](https://github.com/evcorehq/ocpp21types/pull/17)).
 
-[Unreleased]: https://github.com/evcorehq/ocpp21types/compare/v1.1.2...HEAD
+[Unreleased]: https://github.com/evcorehq/ocpp21types/compare/v1.2.0...HEAD
+[1.2.0]: https://github.com/evcorehq/ocpp21types/compare/v1.1.2...v1.2.0
 [1.1.2]: https://github.com/evcorehq/ocpp21types/compare/v1.1.1...v1.1.2
 [1.1.1]: https://github.com/evcorehq/ocpp21types/compare/v1.1.0...v1.1.1
 [1.1.0]: https://github.com/evcorehq/ocpp21types/compare/v1.0.0...v1.1.0
