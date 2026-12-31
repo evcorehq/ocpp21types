@@ -212,7 +212,10 @@ type ChargingProfileType struct {
 //     TxProfile". Otherwise the error wraps [ErrInvalidValue].
 //   - The randomizedDelay of each item of ChargingSchedule, when set and not
 //     zero, comes with ChargingProfilePurpose TxProfile or TxDefaultProfile
-//     (section 2.19): "Only allowed for TxProfile and TxDefaultProfile".
+//     (section 2.19): "Only allowed for TxProfile and TxDefaultProfile". It
+//     may also come with ChargingStationExternalConstraints: "A
+//     ChargingStationExternalConstraints charging profile from an external
+//     system may also have a randomized delay" (Smart Charging, K01.FR.95).
 //     Otherwise the error wraps [ErrInvalidValue], with the Field
 //     "chargingSchedule[i].randomizedDelay".
 func NewChargingProfileType(
@@ -450,13 +453,21 @@ func (c ChargingProfileType) checkSchedulesPurpose() error {
 
 // checkRandomizedDelay reports whether each chargingSchedule sets a
 // randomizedDelay other than zero only when the purpose of the profile is
-// TxProfile or TxDefaultProfile (section 2.19).
+// TxProfile or TxDefaultProfile (section 2.19), or
+// ChargingStationExternalConstraints: "A ChargingStationExternalConstraints
+// charging profile from an external system may also have a randomized delay"
+// (Smart Charging, K01.FR.95).
 func (c ChargingProfileType) checkRandomizedDelay() error {
-	if !c.chargingProfilePurpose.IsValid() ||
-		c.chargingProfilePurpose == ChargingProfilePurposeEnumTypeTxProfile ||
-		c.chargingProfilePurpose ==
-			ChargingProfilePurposeEnumTypeTxDefaultProfile {
+	//nolint:exhaustive // The other purposes allow no randomizedDelay.
+	switch c.chargingProfilePurpose {
+	case ChargingProfilePurposeEnumTypeTxProfile,
+		ChargingProfilePurposeEnumTypeTxDefaultProfile,
+		ChargingProfilePurposeEnumTypeChargingStationExternalConstraints:
 		return nil
+	default:
+		if !c.chargingProfilePurpose.IsValid() {
+			return nil
+		}
 	}
 
 	errs := make([]error, noLength, len(c.chargingSchedule))

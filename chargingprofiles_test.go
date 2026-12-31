@@ -1424,6 +1424,21 @@ func TestNewChargingProfileType_RandomizedDelayTxDefaultProfile(
 	}
 }
 
+// An external system may set a randomizedDelay, and the Charging Station can
+// report its profile (Smart Charging, K01.FR.95).
+func TestNewChargingProfileType_RandomizedDelayExternal(t *testing.T) {
+	t.Parallel()
+
+	fields := testChargingProfileTypeFields(t)
+	external := ChargingProfilePurposeEnumTypeChargingStationExternalConstraints
+	fields.ChargingProfilePurpose = external
+
+	_, err := NewChargingProfileType(fields)
+	if err != nil {
+		t.Errorf(errUnexpectedFmt, err)
+	}
+}
+
 func TestNewChargingProfileType_RandomizedDelayZero(t *testing.T) {
 	t.Parallel()
 
