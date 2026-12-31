@@ -345,7 +345,7 @@ func TestNewDateTime_LeapSecond(t *testing.T) {
 		{
 			"2015-06-30T23:59:60.5Z",
 			"2015-06-30T23:59:60.5Z",
-			"2015-07-01T00:00:00.5Z",
+			"2015-07-01T00:00:00Z",
 		},
 		{"2017-01-01T00:59:60+01:00", testLeapSecond, testAfterLeap},
 		{
@@ -366,6 +366,28 @@ func TestNewDateTime_LeapSecond(t *testing.T) {
 				t.Errorf(ErrorMethodMismatch, "Value()", got, test.value)
 			}
 		})
+	}
+}
+
+// TestDateTime_Value_LeapSecondOrder checks that a leap second, also with a
+// fraction, does not come after the next second.
+func TestDateTime_Value_LeapSecondOrder(t *testing.T) {
+	t.Parallel()
+
+	leap := requireDateTimeString(
+		t, "2016-12-31T23:59:60.9Z", "2016-12-31T23:59:60.9Z",
+	)
+
+	for text, before := range map[string]bool{
+		"2016-12-31T23:59:59.9Z": true,
+		testAfterLeap:            false,
+		"2017-01-01T00:00:00.1Z": false,
+	} {
+		got := requireDateTimeString(t, text, text).
+			Value().Before(leap.Value())
+		if got != before {
+			t.Errorf("%s before %s: got %t, want %t", text, leap, got, before)
+		}
 	}
 }
 

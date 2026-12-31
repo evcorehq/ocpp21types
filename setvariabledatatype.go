@@ -122,7 +122,9 @@ func (s SetVariableDataType) CustomData() *CustomDataType {
 func (s SetVariableDataType) String() string {
 	text := newClassText("SetVariableDataType")
 	addOptional(text, "attributeType", s.attributeType)
-	text.addVariableValue(s.variable, s.attributeValue.String())
+	text.addVariableValue(
+		attributeValueField, s.variable, s.attributeValue.String(),
+	)
 	text.add("component", s.component.String())
 	text.add("variable", s.variable.String())
 	addOptional(text, "customData", s.customData)

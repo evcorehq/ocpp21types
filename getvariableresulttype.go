@@ -178,7 +178,9 @@ func (g GetVariableResultType) String() string {
 	addOptional(text, "attributeType", g.attributeType)
 
 	if g.attributeValue != nil {
-		text.addVariableValue(g.variable, g.attributeValue.String())
+		text.addVariableValue(
+			attributeValueField, g.variable, g.attributeValue.String(),
+		)
 	}
 
 	text.add("component", g.component.String())
@@ -213,7 +215,7 @@ func (g GetVariableResultType) validate() error {
 	if g.attributeStatus == GetVariableStatusEnumTypeAccepted &&
 		g.attributeValue == nil {
 		errs = append(errs, emptyValue(
-			"attributeValue",
+			attributeValueField,
 			attributeValueType,
 			attributeValueAcceptedRule,
 			getVariableResultSection,
