@@ -40,7 +40,7 @@
 //   - dateTime: [DateTime], an RFC 3339 date and time with at most 3
 //     decimal places (Generic, section 3.1), stored in UTC. It can be a
 //     leap second (RFC 3339 section 5.7): [DateTime.String] keeps second
-//     60, and [DateTime.Value] returns the next second.
+//     60, and [DateTime.Value] returns the start of the next second.
 //
 // The length of a string[0..n] and an identifierString[0..n] starts at 0,
 // so an empty value is valid.

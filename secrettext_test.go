@@ -12,6 +12,8 @@ const (
 	testHidden = "[hidden]"
 	// testValue is the value of a variable.
 	testValue = "1234"
+	// testSecretVariable is the name of a variable that holds a secret.
+	testSecretVariable = "BasicAuthPassword"
 )
 
 // testVariableNamed returns the VariableType with the name.
@@ -33,7 +35,7 @@ func TestClassText_addVariableValue(t *testing.T) {
 		name string
 		want string
 	}{
-		{"BasicAuthPassword", testHidden},
+		{testSecretVariable, testHidden},
 		{"basicauthpassword", testHidden},
 		{"ApnPassword", testHidden},
 		{"SimPin", testHidden},
@@ -48,7 +50,9 @@ func TestClassText_addVariableValue(t *testing.T) {
 			t.Parallel()
 
 			text := newClassText("Class")
-			text.addVariableValue(testVariableNamed(t, test.name), testValue)
+			text.addVariableValue(
+				attributeValueField, testVariableNamed(t, test.name), testValue,
+			)
 			wantString(
 				t, text.String(), "Class{attributeValue: "+test.want+"}",
 			)
@@ -145,6 +149,40 @@ func TestString_hidesSecrets(t *testing.T) {
 	} {
 		if strings.Contains(text, secret) {
 			t.Errorf("String shows the secret: %s", text)
+		}
+	}
+}
+
+// String hides the value of a password also in an event.
+func TestEventDataType_String_secret(t *testing.T) {
+	t.Parallel()
+
+	timestamp := must[DateTime](t)(NewDateTime(testTimestamp))
+	value := must[String2500](t)(NewString2500(testValue))
+
+	for name, want := range map[string]string{
+		testSecretVariable: testHidden, "Power": testValue,
+	} {
+		event := must[EventDataType](t)(NewEventDataType(EventDataTypeFields{
+			EventId:               mustInteger(t, oneItem),
+			Timestamp:             timestamp,
+			Trigger:               EventTriggerEnumTypeDelta,
+			Cause:                 nil,
+			ActualValue:           value,
+			TechCode:              nil,
+			TechInfo:              nil,
+			Cleared:               nil,
+			TransactionId:         nil,
+			VariableMonitoringId:  nil,
+			Severity:              nil,
+			EventNotificationType: EventNotificationEnumTypeCustomMonitor,
+			Component:             testComponent(t),
+			Variable:              testVariableNamed(t, name),
+			CustomData:            nil,
+		}))
+
+		if !strings.Contains(event.String(), "actualValue: "+want+",") {
+			t.Errorf("%s: got %s, want actualValue %s", name, event, want)
 		}
 	}
 }

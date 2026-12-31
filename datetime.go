@@ -449,12 +449,13 @@ func validateOffset(input string) error {
 }
 
 // Value returns the point in time as a [time.Time] in UTC. A time.Time has
-// no second 60. For a leap second, Value returns the time one second after
-// 23:59:59, as POSIX does: "2016-12-31T23:59:60Z" becomes 2017-01-01
-// 00:00:00 UTC. String returns the exact value.
+// no second 60. For a leap second, Value returns the start of the next second,
+// without a fraction: "2016-12-31T23:59:60.9Z" becomes 2017-01-01 00:00:00
+// UTC. So no point in time of a leap second comes after one of the next day.
+// String returns the exact value.
 func (d DateTime) Value() time.Time {
 	if d.leapSecond {
-		return d.value.Add(time.Second)
+		return d.value.Truncate(time.Second).Add(time.Second)
 	}
 
 	return d.value

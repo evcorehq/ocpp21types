@@ -252,7 +252,8 @@ func (e EventDataType) CustomData() *CustomDataType {
 }
 
 // String returns a text form of the [EventDataType] for debugging. It lists
-// each field that is set, in spec order, under its spec field name. For
+// each field that is set, in spec order, under its spec field name. It hides
+// the actualValue of a variable that holds a password, a PIN or a key. For
 // example:
 //
 //	EventDataType{eventId: 12, timestamp: 2026-12-14T08:00:00Z,
@@ -268,7 +269,7 @@ func (e EventDataType) String() string {
 	text.add("timestamp", e.timestamp.String())
 	text.add("trigger", e.trigger.String())
 	addOptional(text, "cause", e.cause)
-	text.add("actualValue", e.actualValue.String())
+	text.addVariableValue(actualValueField, e.variable, e.actualValue.String())
 	addOptional(text, "techCode", e.techCode)
 	addOptional(text, "techInfo", e.techInfo)
 	addOptionalBool(text, "cleared", e.cleared)

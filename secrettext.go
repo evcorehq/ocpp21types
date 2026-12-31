@@ -5,6 +5,13 @@ import (
 	"strings"
 )
 
+const (
+	// attributeValueField is the value in a SetVariables or a GetVariables.
+	attributeValueField = "attributeValue"
+	// actualValueField is the value in an event.
+	actualValueField = "actualValue"
+)
+
 // secretVariables are the parts of a variable name that tell of a password, a
 // PIN or a key: BasicAuthPassword, ApnPassword, VpnPassword, SimPin, VpnKey and
 // SharedSecret. They are in lower case, because an identifierString is
@@ -21,20 +28,24 @@ var userInfo = regexp.MustCompile(
 	`://(?:[^\s/?#]*:[^\s?#]*|[^\s/?#]*)@`,
 )
 
-// addVariableValue writes attributeValue. It hides the value of a variable that
-// holds a secret.
-func (c *classText) addVariableValue(variable VariableType, value string) {
+// addVariableValue writes a field that holds the value of variable. It hides
+// the value of a variable that holds a secret.
+func (c *classText) addVariableValue(
+	field string,
+	variable VariableType,
+	value string,
+) {
 	name := strings.ToLower(variable.Name().String())
 
 	for _, part := range secretVariables {
 		if strings.Contains(name, part) {
-			c.secret("attributeValue")
+			c.secret(field)
 
 			return
 		}
 	}
 
-	c.add("attributeValue", value)
+	c.add(field, value)
 }
 
 // addURL writes a field that holds a URL. It hides the user name and the
