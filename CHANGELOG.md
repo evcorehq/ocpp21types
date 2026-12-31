@@ -39,6 +39,9 @@ links the pull request.
   package limit. `String` keeps second 60. `Value` returns the next second,
   because `time.Time` has no second 60.
   ([#46](https://github.com/evcorehq/ocpp21types/pull/46))
+- `NewChargingProfileType` accepts a `randomizedDelay` for a profile with the
+  purpose ChargingStationExternalConstraints (Smart Charging, K01.FR.95).
+  Before, a report of such a profile was refused.
 
 ### Documentation
 
